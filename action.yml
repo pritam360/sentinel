@@ -1,0 +1,64 @@
+name: Sentinel PR Review
+description: Reviews pull requests with OpenAI, Greptile repository context, and optional Claude-Mem history.
+author: pritam360
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  github-token:
+    description: GitHub token with pull-requests and issues write permission.
+    required: true
+  openai-api-key:
+    description: OpenAI API key used for the review model.
+    required: true
+  greptile-api-key:
+    description: Optional Greptile API key for repository-aware context.
+    required: false
+  greptile-api-url:
+    description: Optional Greptile query endpoint override.
+    required: false
+    default: https://api.greptile.com/v2/query
+  claude-mem-api-url:
+    description: Optional Claude-Mem-compatible API base URL, exposing /retrieve and /store endpoints.
+    required: false
+  claude-mem-api-key:
+    description: Optional credential for the Claude-Mem-compatible API.
+    required: false
+  max-diff-chars:
+    description: Maximum number of diff characters sent to OpenAI.
+    required: false
+    default: '100000'
+  openai-model:
+    description: OpenAI model to use for review.
+    required: false
+    default: gpt-5.6
+
+outputs:
+  issues-found:
+    description: Number of review findings returned by Sentinel.
+    value: ${{ steps.review.outputs.issues-found }}
+
+runs:
+  using: composite
+  steps:
+    # This makes the four-file source distribution runnable from a repository.
+    # For Marketplace publication, bundle index.js and change this to a node20 action.
+    - name: Install Sentinel dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
+    - id: review
+      name: Run Sentinel review
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: node index.js
+      env:
+        INPUT_GITHUB-TOKEN: ${{ inputs.github-token }}
+        INPUT_OPENAI-API-KEY: ${{ inputs.openai-api-key }}
+        INPUT_GREPTILE-API-KEY: ${{ inputs.greptile-api-key }}
+        INPUT_GREPTILE-API-URL: ${{ inputs.greptile-api-url }}
+        INPUT_CLAUDE-MEM-API-URL: ${{ inputs.claude-mem-api-url }}
+        INPUT_CLAUDE-MEM-API-KEY: ${{ inputs.claude-mem-api-key }}
+        MAX_DIFF_CHARS: ${{ inputs.max-diff-chars }}
+        OPENAI_MODEL: ${{ inputs.openai-model }}

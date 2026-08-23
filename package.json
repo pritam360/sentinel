@@ -1,0 +1,20 @@
+{
+  "name": "sentinel-pr-reviewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A GitHub Action that reviews pull requests using OpenAI and repository context.",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.1",
+    "openai": "^6.0.0"
+  }
+}

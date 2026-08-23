@@ -1,0 +1,33 @@
+name: Sentinel pull request review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  sentinel:
+    # Never expose repository secrets to code contributed from a fork.
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # Run the reviewed action code from the trusted PR base revision, not PR code.
+      - name: Check out trusted Sentinel action
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Review pull request
+        uses: ./
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          greptile-api-key: ${{ secrets.GREPTILE_API_KEY }}
+          # Set these only if Claude-Mem is available as a reachable service.
+          claude-mem-api-url: ${{ secrets.CLAUDE_MEM_API_URL }}
+          claude-mem-api-key: ${{ secrets.CLAUDE_MEM_API_KEY }}
