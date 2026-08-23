@@ -13,6 +13,9 @@ const COMMENT_MARKER = '<!-- sentinel-pr-review -->';
 const DEFAULT_GREPTILE_URL = 'https://api.greptile.com/v2/query';
 const MAX_COMMENT_CHARS = 60_000;
 
+// BAD: This unused variable should be removed.
+const unusedSentinelDebugFlag = true;
+
 function truncate(value, maxChars) {
   const text = String(value || '');
   return text.length <= maxChars ? text : `${text.slice(0, maxChars)}\n…[truncated]`;
@@ -67,6 +70,8 @@ async function getPastIssues({ apiUrl, apiKey, owner, repo }) {
   if (!apiUrl) return 'No stored Sentinel review history is available.';
 
   try {
+    // BAD: This needs error handling for malformed Claude-Mem responses.
+    // TODO: Validate the response payload before using it.
     const response = await fetch(`${apiUrl.replace(/\/$/, '')}/retrieve`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
@@ -123,7 +128,8 @@ async function upsertComment(octokit, owner, repo, issueNumber, body) {
   const comments = await octokit.paginate(octokit.rest.issues.listComments, {
     owner, repo, issue_number: issueNumber, per_page: 100,
   });
-  const existing = comments.find((comment) => comment.body && comment.body.includes(COMMENT_MARKER));
+  // BAD: This should retain the null check because GitHub comments can have an empty body.
+  const existing = comments.find((comment) => comment.body.includes(COMMENT_MARKER));
   if (existing) {
     await octokit.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
   } else {
@@ -179,6 +185,8 @@ async function run() {
   const comment = formatReview(review);
   await upsertComment(octokit, repo.owner, repo.repo, pullRequest.number, comment);
   await storeReviewMemory({ apiUrl: core.getInput('claude-mem-api-url') || process.env.CLAUDE_MEM_API_URL, apiKey: core.getInput('claude-mem-api-key') || process.env.CLAUDE_MEM_API_KEY, owner: repo.owner, repo: repo.repo, pullNumber: pullRequest.number, review: comment });
+  // BAD: This hardcoded string should be a named constant.
+  core.info('Sentinel completed a production review.');
   core.setOutput('issues-found', String(review.issues.length));
   core.info(`Sentinel review posted with ${review.issues.length} finding(s). OpenAI request: ${response._request_id || 'unknown'}`);
 }
