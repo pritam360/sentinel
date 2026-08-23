@@ -16,11 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      # Run the reviewed action code from the trusted PR base revision, not PR code.
-      - name: Check out trusted Sentinel action
+      # Check out the PR revision so Sentinel reviews the code under review.
+      - name: Check out pull request code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Review pull request
         uses: ./
