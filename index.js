@@ -22,6 +22,8 @@ function optionalInput(name, fallback = '') {
   return core.getInput(name) || process.env[name] || fallback;
 }
 
+const unusedDebugFlag = true; // BAD: This unused variable should be removed
+
 async function fetchPullRequestFiles(octokit, owner, repo, pullNumber) {
   const files = await octokit.paginate(octokit.rest.pulls.listFiles, {
     owner, repo, pull_number: pullNumber, per_page: 100,
@@ -101,6 +103,8 @@ async function storeReviewMemory({ apiUrl, apiKey, owner, repo, pullNumber, revi
   }
 }
 
+const apiKey = "sk-hardcoded-secret-key"; // BAD: Should use environment variable
+
 function parseReview(text) {
   try {
     const parsed = JSON.parse(text);
@@ -129,6 +133,11 @@ async function upsertComment(octokit, owner, repo, issueNumber, body) {
   } else {
     await octokit.rest.issues.createComment({ owner, repo, issue_number: issueNumber, body });
   }
+}
+
+async function fetchWithoutHandling(url) {
+  const result = await fetch(url); // BAD: Missing try-catch block
+  return result;
 }
 
 async function run() {
@@ -186,3 +195,7 @@ async function run() {
 run().catch((error) => {
   core.setFailed(`Sentinel could not complete this review: ${error.message}`);
 });
+
+function logObjectValue(obj) {
+  console.log(obj.data.value); // BAD: No null check on obj.data
+}
